@@ -8,6 +8,10 @@ type SortOption = 'artist' | 'title' | 'year-new' | 'year-old' | 'recent'
 
 const albums = catalog.records
 const genres = ['All genres', ...Array.from(new Set(albums.flatMap((album) => album.genres))).sort()]
+const collectionYears = albums.map((album) => album.year)
+const earliestYear = Math.min(...collectionYears)
+const latestYear = Math.max(...collectionYears)
+const genreCount = genres.length - 1
 const personalDetailsStorageKey = 'the-listening-room-personal-details-v1'
 
 function albumIdFromHash(): string | null {
@@ -104,19 +108,19 @@ export default function App() {
           <span>The Listening Room</span>
         </a>
         <nav aria-label="Primary navigation">
-          <a href="#collection">Collection</a>
-          <a href="#about">About</a>
+          <a href="#collection">My records</a>
+          <a href="#about">Why this site</a>
         </nav>
       </header>
 
       <main id="top">
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <div className="sample-pill">Personal collection · {albums.length} records</div>
-            <p className="eyebrow">A personal vinyl archive</p>
-            <h1 id="hero-title">Records worth<br /><em>remembering.</em></h1>
-            <p className="hero-intro">A quiet place for the records, stories, and small details that make a collection personal.</p>
-            <a className="text-link" href="#collection">Browse the collection</a>
+            <div className="sample-pill">My record shelf · {albums.length} albums</div>
+            <p className="eyebrow">The Listening Room</p>
+            <h1 id="hero-title">The records I’ve<br /><em>chosen to keep.</em></h1>
+            <p className="hero-intro">This is my collection as it stands today—what I own, what I reach for, and the details I want to remember about each copy.</p>
+            <a className="text-link" href="#collection">Look through my records</a>
           </div>
           <div className="turntable" aria-hidden="true">
             <div className="deck-controls"><span /><span /></div>
@@ -127,11 +131,17 @@ export default function App() {
           <div className="hero-index" aria-hidden="true"><span>33</span><small>RPM</small></div>
         </section>
 
+        <section className="collection-snapshot" aria-label="My collection at a glance">
+          <p><strong>{albums.length}</strong><span>records on my shelf</span></p>
+          <p><strong>{earliestYear}–{latestYear}</strong><span>release years represented</span></p>
+          <p><strong>{genreCount}</strong><span>genres in the mix</span></p>
+        </section>
+
         <section className="collection-section" id="collection" aria-labelledby="collection-title">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">On the shelves</p>
-              <h2 id="collection-title">The collection</h2>
+              <p className="eyebrow">Browse the collection</p>
+              <h2 id="collection-title">On my shelf</h2>
             </div>
             <p className="collection-count"><strong>{filteredAlbums.length}</strong> of {albums.length} records</p>
           </div>
@@ -180,19 +190,19 @@ export default function App() {
         <section className="about-section" id="about">
           <div className="about-number">33⅓</div>
           <div>
-            <p className="eyebrow">About this room</p>
-            <h2>Every sleeve has<br />a story to tell.</h2>
+            <p className="eyebrow">Why I keep track</p>
+            <h2>A shelf full of<br />small histories.</h2>
           </div>
           <div className="about-copy">
-            <p>This collection keeps the essentials up front: cover, artist, title, release, genre, label, and format.</p>
-            <p>Open any album to add condition, acquisition details, favorite status, and personal notes. Those details are saved privately in this browser.</p>
+            <p>I made this to keep a clear record of what I own—and to remember the details that disappear when everything is reduced to a track list.</p>
+            <p>Condition, where I found it, why it matters, and whether I keep reaching for it: those are the parts that turn a list of albums into my collection.</p>
           </div>
         </section>
       </main>
 
       <footer>
         <div className="brand footer-brand"><span className="brand-mark" aria-hidden="true"><i /></span><span>The Listening Room</span></div>
-        <p>Built for slow listening.</p>
+        <p>My records, one shelf at a time.</p>
         <p className="sample-footer">Personal details stay on this device.</p>
       </footer>
 
