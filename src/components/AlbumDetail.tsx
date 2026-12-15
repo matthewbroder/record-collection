@@ -26,6 +26,7 @@ export function AlbumDetail({ album, details, onClose, onSave }: AlbumDetailProp
   const closeRef = useRef<HTMLButtonElement>(null)
   const [draft, setDraft] = useState<PersonalRecordDetails>(() => initialDetails(album, details))
   const [saved, setSaved] = useState(false)
+  const isCd = album.format.includes('CD')
   const releaseDisplay = album.releaseDate
     ? new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
         .format(new Date(`${album.releaseDate}T00:00:00Z`))
@@ -67,7 +68,7 @@ export function AlbumDetail({ album, details, onClose, onSave }: AlbumDetailProp
         </button>
         <div className="detail-art-column">
           <AlbumArtwork album={album} large />
-          <div className="sample-stamp">From the collection</div>
+          <div className="sample-stamp">{isCd ? 'CD' : 'Vinyl'} from the collection</div>
         </div>
         <div className="detail-copy">
           <h2 id="album-detail-title">{album.title}</h2>
@@ -100,7 +101,7 @@ export function AlbumDetail({ album, details, onClose, onSave }: AlbumDetailProp
 
             <div className="personal-fields">
               <label>
-                <span>Vinyl condition</span>
+                <span>{isCd ? 'Disc condition' : 'Vinyl condition'}</span>
                 <select
                   value={draft.recordCondition}
                   onChange={(event) => update('recordCondition', event.target.value as RecordCondition)}

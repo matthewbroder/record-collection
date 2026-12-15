@@ -5,13 +5,15 @@ import { catalog } from './data/catalog'
 import type { Album, PersonalRecordDetails } from './types'
 
 type SortOption = 'artist' | 'title' | 'year-new' | 'year-old' | 'recent'
+type FormatFilter = 'All formats' | 'Vinyl' | 'CDs'
 
 const albums = catalog.records
 const genres = ['All genres', ...Array.from(new Set(albums.flatMap((album) => album.genres))).sort()]
 const collectionYears = albums.map((album) => album.year)
 const earliestYear = Math.min(...collectionYears)
 const latestYear = Math.max(...collectionYears)
-const genreCount = genres.length - 1
+const vinylCount = albums.filter((album) => !album.format.includes('CD')).length
+const cdCount = albums.filter((album) => album.format.includes('CD')).length
 const personalDetailsStorageKey = 'the-listening-room-personal-details-v1'
 
 function albumIdFromHash(): string | null {
@@ -31,6 +33,7 @@ function loadPersonalDetails(): Record<string, PersonalRecordDetails> {
 export default function App() {
   const [query, setQuery] = useState('')
   const [genre, setGenre] = useState('All genres')
+  const [format, setFormat] = useState<FormatFilter>('All formats')
   const [sort, setSort] = useState<SortOption>('artist')
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(() => albumIdFromHash())
@@ -66,6 +69,7 @@ export default function App() {
           .toLocaleLowerCase()
         return (!needle || searchable.includes(needle))
           && (genre === 'All genres' || album.genres.includes(genre))
+          && (format === 'All formats' || (format === 'CDs' ? album.format.includes('CD') : !album.format.includes('CD')))
           && (!favoritesOnly || album.favorite)
       })
       .sort((a, b) => {
@@ -75,7 +79,7 @@ export default function App() {
         if (sort === 'recent') return (b.acquiredOn ?? '').localeCompare(a.acquiredOn ?? '')
         return a.artist.localeCompare(b.artist)
       })
-  }, [query, genre, sort, favoritesOnly, personalizedAlbums])
+  }, [query, genre, format, sort, favoritesOnly, personalizedAlbums])
 
   const openAlbum = (album: Album) => {
     window.location.hash = `/album/${encodeURIComponent(album.id)}`
@@ -97,6 +101,7 @@ export default function App() {
   const resetFilters = () => {
     setQuery('')
     setGenre('All genres')
+    setFormat('All formats')
     setFavoritesOnly(false)
   }
 
@@ -108,7 +113,7 @@ export default function App() {
           <span>The Listening Room</span>
         </a>
         <nav aria-label="Primary navigation">
-          <a href="#collection">My records</a>
+          <a href="#collection">My collection</a>
           <a href="#about">Why this site</a>
         </nav>
       </header>
@@ -116,11 +121,11 @@ export default function App() {
       <main id="top">
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <div className="sample-pill">My record shelf · {albums.length} albums</div>
+            <div className="sample-pill">My music collection · {albums.length} albums</div>
             <p className="eyebrow">The Listening Room</p>
-            <h1 id="hero-title">The records I’ve<br /><em>chosen to keep.</em></h1>
+            <h1 id="hero-title">The albums I’ve<br /><em>chosen to keep.</em></h1>
             <p className="hero-intro">This is my collection as it stands today—what I own, what I reach for, and the details I want to remember about each copy.</p>
-            <a className="text-link" href="#collection">Look through my records</a>
+            <a className="text-link" href="#collection">Look through my collection</a>
           </div>
           <div className="turntable" aria-hidden="true">
             <div className="deck-controls"><span /><span /></div>
@@ -132,18 +137,19 @@ export default function App() {
         </section>
 
         <section className="collection-snapshot" aria-label="My collection at a glance">
-          <p><strong>{albums.length}</strong><span>records on my shelf</span></p>
+          <p><strong>{albums.length}</strong><span>albums on my shelves</span></p>
+          <p><strong>{vinylCount}</strong><span>vinyl records</span></p>
+          <p><strong>{cdCount}</strong><span>compact discs</span></p>
           <p><strong>{earliestYear}–{latestYear}</strong><span>release years represented</span></p>
-          <p><strong>{genreCount}</strong><span>genres in the mix</span></p>
         </section>
 
         <section className="collection-section" id="collection" aria-labelledby="collection-title">
           <div className="section-heading">
             <div>
               <p className="eyebrow">Browse the collection</p>
-              <h2 id="collection-title">On my shelf</h2>
+              <h2 id="collection-title">On my shelves</h2>
             </div>
-            <p className="collection-count"><strong>{filteredAlbums.length}</strong> of {albums.length} records</p>
+            <p className="collection-count"><strong>{filteredAlbums.length}</strong> of {albums.length} albums</p>
           </div>
 
           <div className="catalog-tools" aria-label="Catalog filters">
@@ -151,6 +157,14 @@ export default function App() {
               <span className="visually-hidden">Search the collection</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search artist, album, label…" type="search" />
+            </label>
+            <label className="select-field format-field">
+              <span className="visually-hidden">Filter by format</span>
+              <select value={format} onChange={(event) => setFormat(event.target.value as FormatFilter)}>
+                <option>All formats</option>
+                <option>Vinyl</option>
+                <option>CDs</option>
+              </select>
             </label>
             <label className="select-field">
               <span className="visually-hidden">Filter by genre</span>
@@ -180,7 +194,7 @@ export default function App() {
           ) : (
             <div className="empty-state">
               <span className="empty-record" aria-hidden="true" />
-              <h3>No records in this groove.</h3>
+              <h3>No albums match those filters.</h3>
               <p>Try another search or clear the filters.</p>
               <button onClick={resetFilters}>Clear filters</button>
             </div>
@@ -202,7 +216,7 @@ export default function App() {
 
       <footer>
         <div className="brand footer-brand"><span className="brand-mark" aria-hidden="true"><i /></span><span>The Listening Room</span></div>
-        <p>My records, one shelf at a time.</p>
+        <p>My music, one shelf at a time.</p>
         <p className="sample-footer">Personal details stay on this device.</p>
       </footer>
 

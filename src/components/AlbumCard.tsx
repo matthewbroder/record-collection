@@ -7,12 +7,14 @@ interface AlbumCardProps {
 }
 
 export function AlbumCard({ album, onOpen }: AlbumCardProps) {
+  const isCd = album.format.includes('CD')
+
   return (
-    <article className="album-card">
+    <article className={`album-card${isCd ? ' is-cd' : ''}`}>
       <button className="album-card-button" onClick={() => onOpen(album)} aria-label={`View ${album.title} by ${album.artist}`}>
         <div className="sleeve-wrap">
           <AlbumArtwork album={album} />
-          <span className="vinyl-peek" aria-hidden="true" />
+          <span className={isCd ? 'cd-peek' : 'vinyl-peek'} aria-hidden="true" />
           {album.favorite && <span className="favorite-mark" aria-label="Favorite">★</span>}
         </div>
         <div className="album-card-copy">

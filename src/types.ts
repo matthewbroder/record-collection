@@ -2,7 +2,7 @@
  * The public catalog model. It intentionally mirrors the stable concepts in
  * Discogs without coupling the UI to a raw API response.
  */
-export type Format = 'LP' | '2×LP' | '7″' | '12″' | 'Box Set'
+export type Format = 'LP' | '2×LP' | '7″' | '12″' | 'CD' | '2×CD' | 'Box Set'
 export type RecordCondition = 'Mint' | 'Near Mint' | 'Very Good Plus' | 'Very Good' | 'Good' | 'Not graded'
 export type CoverCondition = RecordCondition
 
@@ -18,7 +18,7 @@ export interface AlbumImage {
   uri: string
   width?: number
   height?: number
-  source: 'discogs' | 'musicbrainz' | 'local' | 'generated'
+  source: 'discogs' | 'musicbrainz' | 'deezer' | 'local' | 'generated'
 }
 
 export interface Album {

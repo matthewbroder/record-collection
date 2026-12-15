@@ -1,4 +1,5 @@
 import type { Album, CatalogSnapshot } from '../types'
+import { cds } from './cds'
 
 const verifiedAt = '2026-11-25'
 const pressing = 'Exact pressing not yet identified'
@@ -23,7 +24,7 @@ const ungraded = {
 
 export const catalog: CatalogSnapshot = {
   schemaVersion: 1,
-  generatedAt: '2026-11-25T00:00:00.000Z',
+  generatedAt: '2026-12-14T00:00:00.000Z',
   source: 'manual',
   ownerDisplayName: 'The Listening Room',
   records: [
@@ -417,5 +418,6 @@ export const catalog: CatalogSnapshot = {
       musicbrainz: source('53f80f76-f8af-3558-bfd5-e7221e055c75'),
       artwork: { palette: ['#e8dfca', '#a83d31', '#2b5160'], motif: 'orbit' },
     },
+    ...cds,
   ],
 }

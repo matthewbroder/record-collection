@@ -1,8 +1,8 @@
 # The Listening Room
 
-A personal vinyl collection site with a warm 1970s hi-fi aesthetic. The app includes a responsive collection grid, search, genre filtering, sorting, favorites, editable personal details, and shareable album-detail URLs.
+A personal music collection site with a warm 1970s hi-fi aesthetic. The app includes a responsive vinyl-and-CD grid, search, format and genre filtering, sorting, favorites, editable personal details, and shareable album-detail URLs.
 
-The catalog currently contains 23 records from my collection. Album-level metadata is normalized from MusicBrainz, and artwork is served by the Cover Art Archive. 
+The catalog currently contains 23 vinyl records and 29 CDs from my collection. Album-level metadata is normalized from MusicBrainz and the collection itself; artwork is served by the Cover Art Archive and Deezer.
 
 ## Run locally
 
