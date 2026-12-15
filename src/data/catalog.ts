@@ -1,5 +1,6 @@
 import type { Album, CatalogSnapshot } from '../types'
 import { cds } from './cds'
+import { tracklists } from './tracklists'
 
 const verifiedAt = '2026-11-25'
 const pressing = 'Exact pressing not yet identified'
@@ -22,7 +23,7 @@ const ungraded = {
   isSample: false,
 }
 
-export const catalog: CatalogSnapshot = {
+const baseCatalog: CatalogSnapshot = {
   schemaVersion: 1,
   generatedAt: '2026-12-14T00:00:00.000Z',
   source: 'manual',
@@ -420,4 +421,12 @@ export const catalog: CatalogSnapshot = {
     },
     ...cds,
   ],
+}
+
+export const catalog: CatalogSnapshot = {
+  ...baseCatalog,
+  records: baseCatalog.records.map((album) => ({
+    ...album,
+    tracks: tracklists[album.id] ?? [],
+  })),
 }

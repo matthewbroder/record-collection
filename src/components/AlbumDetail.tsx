@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Album, PersonalRecordDetails, RecordCondition } from '../types'
+import type { Album, AlbumTrack, PersonalRecordDetails, RecordCondition } from '../types'
 import { AlbumArtwork } from './AlbumArtwork'
 
 interface AlbumDetailProps {
@@ -11,6 +11,43 @@ interface AlbumDetailProps {
 }
 
 const conditions: RecordCondition[] = ['Not graded', 'Mint', 'Near Mint', 'Very Good Plus', 'Very Good', 'Good']
+
+interface TrackGroup {
+  key: string
+  label?: string
+  disc: number
+  tracks: AlbumTrack[]
+}
+
+function groupTracks(album: Album): TrackGroup[] {
+  const tracks = album.tracks ?? []
+  const isCd = album.format.includes('CD')
+  const hasVinylSides = !isCd && tracks.some((track) => /^[A-Z]/.test(track.position))
+
+  if (hasVinylSides) {
+    const groups = new Map<string, AlbumTrack[]>()
+    tracks.forEach((track) => {
+      const side = track.position.match(/^[A-Z]+/)?.[0] ?? String(track.disc)
+      groups.set(side, [...(groups.get(side) ?? []), track])
+    })
+    return Array.from(groups, ([side, sideTracks]) => ({
+      key: `side-${side}`,
+      label: `Side ${side}`,
+      disc: sideTracks[0]?.disc ?? 1,
+      tracks: sideTracks,
+    }))
+  }
+
+  const groups = new Map<number, AlbumTrack[]>()
+  tracks.forEach((track) => groups.set(track.disc, [...(groups.get(track.disc) ?? []), track]))
+  const showDiscLabels = groups.size > 1
+  return Array.from(groups, ([disc, discTracks]) => ({
+    key: `disc-${disc}`,
+    label: showDiscLabels ? `Disc ${disc}` : undefined,
+    disc,
+    tracks: discTracks,
+  }))
+}
 
 function initialDetails(album: Album, details?: PersonalRecordDetails): PersonalRecordDetails {
   return details ?? {
@@ -27,6 +64,7 @@ export function AlbumDetail({ album, details, onClose, onSave }: AlbumDetailProp
   const [draft, setDraft] = useState<PersonalRecordDetails>(() => initialDetails(album, details))
   const [saved, setSaved] = useState(false)
   const isCd = album.format.includes('CD')
+  const trackGroups = groupTracks(album)
   const releaseDisplay = album.releaseDate
     ? new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
         .format(new Date(`${album.releaseDate}T00:00:00Z`))
@@ -81,6 +119,39 @@ export function AlbumDetail({ album, details, onClose, onSave }: AlbumDetailProp
             <div><dt>Label</dt><dd>{album.label}</dd></div>
             <div><dt>Format</dt><dd>{album.format}</dd></div>
           </dl>
+
+          {album.tracks && album.tracks.length > 0 && (
+            <details className="tracklist-section">
+              <summary>
+                <span>
+                  <small>Track list</small>
+                  <strong>{album.tracks.length} tracks</strong>
+                </span>
+                <span className="tracklist-toggle" aria-hidden="true" />
+              </summary>
+              <div className="tracklist-content">
+                <div className="tracklist-groups">
+                  {trackGroups.map((group) => (
+                    <section className="track-group" key={group.key} aria-label={group.label ?? 'Album sequence'}>
+                      {group.label && <h4>{group.label}</h4>}
+                      <ol>
+                        {group.tracks.map((track, index) => (
+                          <li key={`${group.key}-${track.position}-${track.title}`}>
+                            <span className="track-position">
+                              {isCd ? (trackGroups.length > 1 ? `${group.disc}-${index + 1}` : index + 1) : track.position}
+                            </span>
+                            <span className="track-title">{track.title}</span>
+                            {track.duration && <span className="track-duration">{track.duration}</span>}
+                          </li>
+                        ))}
+                      </ol>
+                    </section>
+                  ))}
+                </div>
+                <p className="tracklist-note">Standard album sequence. Bonus tracks and vinyl side divisions can vary by edition.</p>
+              </div>
+            </details>
+          )}
 
           <form className="personal-form" onSubmit={save}>
             <div className="personal-form-heading">

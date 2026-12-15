@@ -21,6 +21,13 @@ export interface AlbumImage {
   source: 'discogs' | 'musicbrainz' | 'deezer' | 'local' | 'generated'
 }
 
+export interface AlbumTrack {
+  disc: number
+  position: string
+  title: string
+  duration?: string
+}
+
 export interface Album {
   /** Stable internal ID. Do not use array position as identity. */
   id: string
@@ -43,6 +50,8 @@ export interface Album {
   tags: string[]
   favorite: boolean
   image?: AlbumImage
+  /** Standard album sequence; exact pressing bonus tracks or side divisions may vary. */
+  tracks?: AlbumTrack[]
   /** Present after a future Discogs import. */
   discogs?: {
     releaseId: number
